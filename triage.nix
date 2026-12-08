@@ -1,8 +1,9 @@
 # ~/projects/email-triage-school on every machine that imports this (desktop
-# via classy.nix, laptop via slim5.nix). Triage state lives in
-# triage/<id>/* branches on the school repo's bitbucket remote (see
-# lib/triage-git.ts there), so any machine can run it: a thread is claimed
-# with a push, a second machine skips it.
+# via classy.nix, laptop via slim5.nix). Triage state lives on the school
+# repo's bitbucket remote (see lib/triage-git.ts there): metadata under
+# refs/triage/<id>/meta, each issue's change on a triage/<id>/<issue> branch.
+# So any machine can run it: a thread is claimed with a push, a second
+# machine skips it.
 #
 # Per machine, by hand: ~/.mbsyncrc, ~/.secrets (GOOGLE_APP_PASSWORD),
 # `mu init --maildir ~/Mail && mu index`, `claude login`, both repos cloned

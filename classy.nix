@@ -105,9 +105,9 @@ in
   # ~/projects/school/docs/SALES.md ("Schedule").
   #
   #   00:00  sales-nightly (wakes the PC from suspend)
-#   02:00, 07:00  email-triage-night (wakes the PC, suspends again the same way)
   #            email-triage → outreach-prepare → prospect-verify
   #            → suspend again, only if this timer woke the PC and nobody uses it
+  #   02:00, 07:00  email-triage-night (wakes the PC, suspends again the same way)
   #   09:00  outreach-send (Persistent: runs as soon as the PC is on)
   #
   # All jobs that touch the prod db use pg-tunnel. Watch any of them with
