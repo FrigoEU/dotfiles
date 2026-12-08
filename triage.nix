@@ -19,6 +19,17 @@ let
   userPath = "/run/wrappers/bin:/etc/profiles/per-user/simon/bin:/run/current-system/sw/bin";
 in
 {
+  # Let simon's background jobs (no login session) hold a sleep inhibitor,
+  # so Plasma's idle auto-suspend doesn't kill them halfway.
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id == "org.freedesktop.login1.inhibit-block-sleep"
+          && subject.user == "simon") {
+        return polkit.Result.YES;
+      }
+    });
+  '';
+
   # Download mail, then triage unread classy.school / EmailTriage-labeled
   # threads with Claude Code agents. `nix develop` picks up that project's
   # own flake.nix for node/tsx; mbsync/mu/msmtp/claude-code are in

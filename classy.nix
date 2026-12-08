@@ -72,18 +72,8 @@ let
   '';
 in
 {
+  # Also holds the polkit rule that lets these jobs take a sleep inhibitor.
   imports = [ ./triage.nix ];
-
-  # Let simon's background jobs (no login session) hold a sleep inhibitor,
-  # so Plasma's idle auto-suspend doesn't kill them halfway.
-  security.polkit.extraConfig = ''
-    polkit.addRule(function(action, subject) {
-      if (action.id == "org.freedesktop.login1.inhibit-block-sleep"
-          && subject.user == "simon") {
-        return polkit.Result.YES;
-      }
-    });
-  '';
 
   # Night runs wake the PC (like sales-nightly) and put it back to sleep.
   # 
