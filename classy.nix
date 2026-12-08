@@ -1,4 +1,5 @@
-# Classy (~/projects/school) background jobs: email triage + sales automation.
+# Classy (~/projects/school) background jobs: sales automation, plus the
+# desktop-only night wakes for email triage (the service itself: triage.nix).
 # Overview + diagrams: ~/projects/school/docs/SALES.md.
 # Imported from configuration-shared.nix.
 
@@ -71,6 +72,8 @@ let
   '';
 in
 {
+  imports = [ ./triage.nix ];
+
   # Let simon's background jobs (no login session) hold a sleep inhibitor,
   # so Plasma's idle auto-suspend doesn't kill them halfway.
   security.polkit.extraConfig = ''
@@ -81,42 +84,6 @@ in
       }
     });
   '';
-
-  # ~/projects/email-triage-school: download mail, then triage unread
-  # classy.school / EmailTriage-labeled threads with a Claude Code agent per
-  # thread. `nix develop` picks up that project's own flake.nix for
-  # node/tsx; mbsync/mu/msmtp/claude-code are in systemPackages
-  # (configuration-shared.nix). Test manually with `systemctl start email-triage`, watch with
-  # `journalctl -u email-triage -f`.
-  systemd.services.email-triage = {
-    description = "Download mail, then run classy.school email-triage agents";
-    serviceConfig = {
-      Type = "oneshot";
-      User = "simon";
-      WorkingDirectory = "/home/simon/projects/email-triage-school";
-      Environment = claudeEnv;
-      ExecStart = pkgs.writeShellScript "email-triage-run" ''
-        set -e
-        cd /home/simon/projects/email-triage-school
-        # After resume, Wi-Fi takes a few seconds to reconnect; wait for DNS.
-        for _ in $(seq 60); do
-          ${pkgs.getent}/bin/getent hosts imap.gmail.com >/dev/null && break
-          sleep 1
-        done
-        ${pkgs.systemd}/bin/systemd-inhibit --what=sleep --who=email-triage --why="triaging mail" \
-          ${pkgs.nix}/bin/nix develop --command sh -c "npx tsx download.ts && npx tsx triage.ts"
-      '';
-    };
-  };
-
-  systemd.timers.email-triage = {
-    description = "Run email-triage at 6pm and 10pm";
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = [ "18:00" "22:00" ];
-      Persistent = true;
-    };
-  };
 
   # Night runs wake the PC (like sales-nightly) and put it back to sleep.
   # 
@@ -226,29 +193,6 @@ in
     timerConfig = {
       OnCalendar = [ "00:00" ];
       WakeSystem = true;
-    };
-  };
-
-  # ~/projects/email-triage-school's review dashboard, on
-  # http://localhost:4100. A *user* service, not a system one like
-  # email-triage.service: the row actions shell out to emacsclient, which
-  # needs the running session's XDG_RUNTIME_DIR to find the daemon socket.
-  # `nix develop` picks up that project's own flake.nix for node/tsx; the
-  # appended PATH puts git and emacsclient back, since the dev shell replaces
-  # PATH rather than extending it. Watch with
-  # `journalctl --user -u email-triage-server -f`.
-  #
-  # > systemctl --user restart email-triage-server
-  home-manager.users.simon.systemd.user.services.email-triage-server = {
-    Unit.Description = "classy.school email-triage review dashboard";
-    Install.WantedBy = [ "default.target" ];
-    Service = {
-      ExecStart = pkgs.writeShellScript "email-triage-server-run" ''
-        cd /home/simon/projects/email-triage-school
-        exec ${pkgs.nix}/bin/nix develop --command sh -c 'PATH="$PATH:/run/wrappers/bin:/etc/profiles/per-user/simon/bin:/run/current-system/sw/bin" exec npx tsx server.tsx'
-      '';
-      Restart = "always";
-      RestartSec = 5;
     };
   };
 }

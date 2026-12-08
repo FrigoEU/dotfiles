@@ -1,5 +1,7 @@
 { config, lib, pkgs, ... }:
 {
+  imports = [ ./triage.nix ];
+
   boot.loader.systemd-boot.enable = true;
 
   networking.hostName = "nixos-slim5"; # Define your hostname.
