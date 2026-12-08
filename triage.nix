@@ -59,10 +59,10 @@ in
   # Persistent: a machine that was off/asleep at these times runs it as soon
   # as it's back. The desktop additionally wakes for 02:00/07:00 (classy.nix).
   systemd.timers.email-triage = {
-    description = "Run email-triage at 6pm and 10pm";
+    description = "Run email-triage at 10pm";
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      OnCalendar = [ "18:00" "22:00" ];
+      OnCalendar = [ "22:00" ];
       Persistent = true;
     };
   };
