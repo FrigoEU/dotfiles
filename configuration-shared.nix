@@ -287,7 +287,7 @@ in
   };
 
   services.postgresql = {
-    package = pkgs.postgresql_15;
+    package = pkgs.postgresql_18;
     enable = true;
     initialScript = pkgs.writeText "backend-initScript" ''
       CREATE USER simon;
