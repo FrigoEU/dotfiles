@@ -3,8 +3,8 @@
 font = PragmataPro 13
 width = (300, 500)
 height = (0, 300)
-origin = top-right
-offset = (16, 48)
+origin = bottom-center
+offset = (0, 48)
 gap_size = 8
 padding = 14
 horizontal_padding = 16
