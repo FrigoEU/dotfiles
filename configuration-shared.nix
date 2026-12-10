@@ -448,6 +448,25 @@ in
   # '';
 
 
+  # Notifications via dunst instead of Plasma. The desktop has no Plasma
+  # panel (so no system tray notifications applet, and nothing owned
+  # org.freedesktop.Notifications: D-Bus activation hung ~60s in
+  # plasma_waitforname). On machines that do have a tray, dunst starts before
+  # plasmashell so it claims the name first and Plasma's applet stays idle.
+  # Not via systemPackages: dunst's own D-Bus activation file would clash
+  # with Plasma's.
+  systemd.user.services.dunst = {
+    description = "dunst notification daemon";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "plasma-kwin_wayland.service" ];
+    before = [ "plasma-plasmashell.service" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.dunst}/bin/dunst -config ${./dunstrc}";
+      Restart = "on-failure";
+    };
+  };
+
   # This value determines the NixOS release with which your system is to be
   # compatible, in order to avoid breaking some software such as database
   # servers. You should change this only after NixOS release notes say you

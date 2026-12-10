@@ -1,0 +1,47 @@
+# Colours match Emacs' ef-deuteranopia-dark theme.
+[global]
+font = PragmataPro 13
+width = (300, 500)
+height = (0, 300)
+origin = top-right
+offset = (16, 48)
+gap_size = 8
+padding = 14
+horizontal_padding = 16
+text_icon_padding = 14
+frame_width = 2
+corner_radius = 10
+separator_height = 0
+progress_bar_corner_radius = 4
+icon_corner_radius = 6
+min_icon_size = 32
+max_icon_size = 48
+markup = full
+format = "<b>%s</b>\n%b"
+alignment = left
+line_height = 2
+ellipsize = end
+show_age_threshold = 60
+mouse_left_click = do_action, close_current
+mouse_middle_click = close_all
+mouse_right_click = close_current
+
+[urgency_low]
+background = "#121f34"
+foreground = "#7f8797"
+frame_color = "#243145"
+timeout = 5
+
+[urgency_normal]
+background = "#121f34"
+foreground = "#ddddee"
+frame_color = "#3f90f0"
+highlight = "#3f90f0"
+timeout = 8
+
+[urgency_critical]
+background = "#121f34"
+foreground = "#ddddee"
+frame_color = "#cfaf00"
+highlight = "#cfaf00"
+timeout = 0
