@@ -72,7 +72,7 @@ let
   '';
 in
 {
-  # Also holds the polkit rule that lets these jobs take a sleep inhibitor.
+  # Also imports the polkit rule that lets these jobs take a sleep inhibitor.
   imports = [ ./triage.nix ];
 
   # Night runs wake the PC (like sales-nightly) and put it back to sleep.

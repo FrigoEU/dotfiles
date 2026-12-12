@@ -1,6 +1,6 @@
 { config, pkgs, lib, ... }:
 {
-  imports = [ ./classy.nix ];
+  imports = [ ./classy.nix ./mediaplayer-jellyfin.nix ];
 
   networking.hostName = "nixos-desktop"; # Define your hostname.
   services.xserver.xkb.layout = "us";
@@ -28,12 +28,6 @@
     action = "sleep";
     idleTimeout = 1800;
   };
-
-  # services.plex = {
-  #  enable = true;
-  #  openFirewall = true;
-  #  user = "simon";
-  #};
 
   boot.kernel.sysctl."net.ipv4.ip_forward" = true; # https://nixos.wiki/wiki/Gitlab_runner
 
