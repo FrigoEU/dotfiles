@@ -54,7 +54,9 @@
     description = "Block sleep while Jellyfin is streaming";
     after = [ "jellyfin.service" ];
     partOf = [ "jellyfin.service" ];
-    wantedBy = [ "jellyfin.service" ];
+    # multi-user.target too, so nixos-rebuild switch starts it even when
+    # jellyfin itself isn't restarted.
+    wantedBy = [ "jellyfin.service" "multi-user.target" ];
     serviceConfig = {
       User = "simon";
       Restart = "always";
