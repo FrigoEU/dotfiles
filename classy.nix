@@ -54,19 +54,14 @@ let
       woke=1
     fi
   '';
-  suspendIfWokeAndIdle = ''
+  suspendIfWoke = ''
     if [ "$woke" != 1 ]; then
       echo "PC was already awake, not suspending"
       exit 0
     fi
-    # someone came back to the PC in the meantime?
-    for s in $(${pkgs.systemd}/bin/loginctl list-sessions --no-legend | ${pkgs.gawk}/bin/awk '{print $1}'); do
-      if [ "$(${pkgs.systemd}/bin/loginctl show-session "$s" -p IdleHint --value)" = "no" ] \
-         && [ "$(${pkgs.systemd}/bin/loginctl show-session "$s" -p Active --value)" = "yes" ]; then
-        echo "session $s is in use, not suspending"
-        exit 0
-      fi
-    done
+    # No "is someone using the PC?" check: Plasma on Wayland never sets
+    # logind's IdleHint, so it always read as in use. Being at the PC right
+    # when a night run finishes is rare enough to accept.
     # inhibitors (video playing, ...) still block this
     ${pkgs.systemd}/bin/systemctl suspend || echo "suspend refused (inhibitor?)"
   '';
@@ -87,7 +82,7 @@ in
         set -u
         ${setWokeFlag}
         ${pkgs.systemd}/bin/systemctl start email-triage.service || echo "email-triage failed"
-        ${suspendIfWokeAndIdle}
+        ${suspendIfWoke}
       '';
     };
   };
@@ -172,7 +167,7 @@ in
         ${pkgs.systemd}/bin/systemctl start outreach-prepare.service || echo "outreach-prepare failed"
         ${pkgs.systemd}/bin/systemctl start prospect-verify.service || echo "prospect-verify failed"
 
-        ${suspendIfWokeAndIdle}
+        ${suspendIfWoke}
       '';
     };
   };
