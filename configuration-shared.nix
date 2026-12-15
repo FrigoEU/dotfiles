@@ -463,7 +463,10 @@ in
     before = [ "plasma-plasmashell.service" ];
     serviceConfig = {
       ExecStart = "${pkgs.dunst}/bin/dunst -config ${./dunstrc}";
-      Restart = "on-failure";
+      # dunst exits 0 on Wayland protocol errors (e.g. monitor hotplug),
+      # so on-failure would leave it dead.
+      Restart = "always";
+      RestartSec = 2;
     };
   };
 
